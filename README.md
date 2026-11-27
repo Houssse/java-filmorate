@@ -93,3 +93,4 @@ erDiagram
 		INTEGER film_id
 	}
 ```
+![](untitled_diagram.png)
