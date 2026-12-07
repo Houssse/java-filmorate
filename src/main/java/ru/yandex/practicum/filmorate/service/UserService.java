@@ -98,16 +98,13 @@ public class UserService {
     }
 
     public Collection<User> getAllFriends(long userId) {
-        User user = userStorage.getById(userId);
+        Collection<User> users = userStorage.getAllFriends(userId);
 
-        if (user == null) {
+        if (users == null) {
             throw new NotFoundException("User с id " + userId + " не найден");
         }
 
-        return user.getFriends().stream()
-                .map(userStorage::getById)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        return users;
     }
 
     public void addFriend(long userId, long friendId) {
@@ -121,8 +118,7 @@ public class UserService {
             throw new NotFoundException("User с id " + friendId + " не найден");
         }
 
-        user.getFriends().add(friendId);
-        userFriend.getFriends().add(userId);
+        userStorage.addFriend(userId, friendId);
     }
 
     public void deleteFriend(long userId, long friendId) {
@@ -136,8 +132,7 @@ public class UserService {
             throw new NotFoundException("User с id " + friendId + " не найден");
         }
 
-        user.getFriends().remove(friendId);
-        userFriend.getFriends().remove(userId);
+        userStorage.deleteFriend(userId, friendId);
     }
 
     public Collection<User> getCommonFriends(long userId, long otherId) {
@@ -151,13 +146,6 @@ public class UserService {
             throw new NotFoundException("User с id " + otherId + " не найден");
         }
 
-        Set<Long> commonFriendIds = new HashSet<>(user.getFriends());
-
-        commonFriendIds.retainAll(otherUse.getFriends());
-
-        return commonFriendIds.stream()
-                .map(userStorage::getById)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+       return userStorage.getCommonFriends(userId, otherId);
     }
 }
