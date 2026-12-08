@@ -19,6 +19,12 @@ public class InMemoryUserStorage implements UserStorage {
 
     @Override
     public void create(User user) {
+        user.setId(users.keySet()
+                .stream()
+                .mapToLong(id -> id)
+                .max()
+                .orElse(0L));
+
         users.put(user.getId(), user);
     }
 
@@ -77,15 +83,5 @@ public class InMemoryUserStorage implements UserStorage {
                 .map(users::get)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public Long getNextId() {
-        long currentMaxId = users.keySet()
-                .stream()
-                .mapToLong(id -> id)
-                .max()
-                .orElse(0L);
-        return ++currentMaxId;
     }
 }

@@ -15,8 +15,6 @@ public interface UserStorage {
 
     boolean emailExists(String email);
 
-    Long getNextId();
-
     User getById(Long id);
 
     Collection<User> getAllFriends(Long id);
