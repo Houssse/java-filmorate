@@ -18,6 +18,12 @@ public class InMemoryFilmStorage implements FilmStorage {
 
     @Override
     public Film create(Film film) {
+        film.setId(films.keySet()
+                .stream()
+                .mapToLong(id -> id)
+                .max()
+                .orElse(0L));
+
         films.put(film.getId(), film);
         return film;
     }
@@ -31,16 +37,6 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public void deleteAllFilms() {
         films.clear();
-    }
-
-    @Override
-    public Long getNextId() {
-        long currentMaxId = films.keySet()
-                .stream()
-                .mapToLong(id -> id)
-                .max()
-                .orElse(0L);
-        return ++currentMaxId;
     }
 
     @Override

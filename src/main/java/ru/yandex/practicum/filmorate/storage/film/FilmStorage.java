@@ -13,8 +13,6 @@ public interface FilmStorage {
 
     void deleteAllFilms();
 
-    Long getNextId();
-
     Film getById(long id);
 
     void addLike(Long filmId, Long userId);

@@ -39,9 +39,7 @@ public class FilmService {
     public Film create(Film film) {
         log.debug("Создание фильма {}", film);
 
-        if (FilmValidator.checkFilm(film)) {
-            film.setId(filmStorage.getNextId());
-        }
+        FilmValidator.checkFilm(film);
 
         log.debug("Фильма создан {}", film);
         return filmStorage.create(film);
