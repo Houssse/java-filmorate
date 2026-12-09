@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class Mpa {
-    int id;
+    Integer id;
     String name;
 }
