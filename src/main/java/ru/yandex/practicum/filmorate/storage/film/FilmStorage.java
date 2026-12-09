@@ -16,4 +16,8 @@ public interface FilmStorage {
     Long getNextId();
 
     Film getById(long id);
+
+    void addLike(Long filmId, Long userId);
+
+    void removeLike(Long filmId, Long userId);
 }

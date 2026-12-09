@@ -47,4 +47,16 @@ public class InMemoryFilmStorage implements FilmStorage {
     public Film getById(long id) {
         return films.get(id);
     }
+
+    @Override
+    public void addLike(Long filmId, Long userId) {
+        Film film = getById(filmId);
+        film.getLikes().add(userId);
+    }
+
+    @Override
+    public void removeLike(Long filmId, Long userId) {
+        Film film = getById(filmId);
+        film.getLikes().remove(userId);
+    }
 }

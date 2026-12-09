@@ -80,10 +80,10 @@ public class FilmService {
         return filmStorage.update(oldFilm);
     }
 
-    public void addLike(long id, long userId) {
-        Film film = filmStorage.getById(id);
+    public void addLike(long filmId, long userId) {
+        Film film = filmStorage.getById(filmId);
         if (film == null) {
-            throw new NotFoundException("Фильм с ID " + id + " не найден");
+            throw new NotFoundException("Фильм с ID " + filmId + " не найден");
         }
 
         User user = userStorage.getById(userId);
@@ -91,13 +91,13 @@ public class FilmService {
             throw new NotFoundException("Пользователь с таким ID " + userId + " не найден");
         }
 
-        film.getLikes().add(userId);
+        filmStorage.addLike(filmId, userId);
     }
 
-    public void deleteLike(long id, long userId) {
-        Film film = filmStorage.getById(id);
+    public void deleteLike(long filmId, long userId) {
+        Film film = filmStorage.getById(filmId);
         if (film == null) {
-            throw new NotFoundException("Фильм с ID " + id + " не найден");
+            throw new NotFoundException("Фильм с ID " + filmId + " не найден");
         }
 
         User user = userStorage.getById(userId);
@@ -105,7 +105,7 @@ public class FilmService {
             throw new NotFoundException("Пользователь с таким ID " + userId + " не найден");
         }
 
-        film.getLikes().remove(userId);
+        filmStorage.removeLike(filmId, userId);
     }
 
     public Collection<Film> getPopularFilms(int count) {
