@@ -1,6 +1,7 @@
 # java-filmorate
 Template repository for Filmorate project.
-# Схема БД
+
+## Схема БД
 
 ## Таблицы
 
@@ -22,7 +23,11 @@ Template repository for Filmorate project.
 - description (TEXT, not null)
 - release_date (DATE, not null)
 - duration (INTEGER, not null)
-- rating (TEXT, not null)
+- mpa_id (FK → mpa.id)
+
+### mpa (справочник рейтингов)
+- id (PK, not null)
+- name (TEXT, not null)
 
 ### genre
 - id (PK, autoincrement)
@@ -43,6 +48,7 @@ Template repository for Filmorate project.
 - film → likes
 - film → film_genre
 - genre → film_genre
+- film → mpa
 
 ## Database Diagram
 
@@ -54,6 +60,7 @@ erDiagram
 	genre ||--o{ film_genre : references
 	user ||--o{ likes : references
 	film ||--o{ likes : references
+	mpa ||--o{ film : references
 
 	user {
 		INTEGER id
@@ -75,7 +82,12 @@ erDiagram
 		TEXT description
 		DATE release_date
 		INTEGER duration
-		TEXT rating
+		INTEGER mpa_id
+	}
+
+	mpa {
+		INTEGER id
+		TEXT name
 	}
 
 	genre {
@@ -93,4 +105,4 @@ erDiagram
 		INTEGER film_id
 	}
 ```
-![](untitled_diagram.png)
+![Diagram.png](Diagram.png)
