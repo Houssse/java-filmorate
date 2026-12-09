@@ -1,6 +1,7 @@
 package ru.yandex.practicum.filmorate.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.exception.DuplicatedDataException;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
@@ -9,17 +10,14 @@ import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 import ru.yandex.practicum.filmorate.validations.UserValidator;
 
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class UserService {
     private final UserStorage userStorage;
 
-    public UserService(UserStorage userStorage) {
+    public UserService(@Qualifier("userDbStorage") UserStorage userStorage) {
         this.userStorage = userStorage;
     }
 
@@ -48,7 +46,7 @@ public class UserService {
 //            } else {
 //                UserValidator.checkName(user);
             }
-            user.setId(userStorage.getNextId());
+
             userStorage.create(user);
         }
         log.debug("User создан {}", user);
@@ -146,6 +144,6 @@ public class UserService {
             throw new NotFoundException("User с id " + otherId + " не найден");
         }
 
-       return userStorage.getCommonFriends(userId, otherId);
+        return userStorage.getCommonFriends(userId, otherId);
     }
 }
