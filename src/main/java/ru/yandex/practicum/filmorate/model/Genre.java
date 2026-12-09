@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class Genre {
-    int id;
+    Integer id;
     String name;
 }
