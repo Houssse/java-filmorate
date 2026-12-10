@@ -10,6 +10,7 @@ import java.util.Map;
 @Component
 public class InMemoryFilmStorage implements FilmStorage {
     private final Map<Long, Film> films = new HashMap<Long, Film>();
+    private final Map<Long, Long> likes = new HashMap<>();
 
     @Override
     public Collection<Film> getAllFilms() {
@@ -47,12 +48,14 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public void addLike(Long filmId, Long userId) {
         Film film = getById(filmId);
-        film.getLikes().add(userId);
+
+        likes.put(filmId, userId);
+        film.setLikes(film.getLikes() + 1);
     }
 
     @Override
     public void removeLike(Long filmId, Long userId) {
         Film film = getById(filmId);
-        film.getLikes().remove(userId);
+        film.setLikes(film.getLikes() - 1);
     }
 }

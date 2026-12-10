@@ -13,7 +13,7 @@ public class Film {
     String description;
     LocalDate releaseDate;
     Integer duration;
-    Set<Long> likes = new HashSet<>();
+    Integer likes;
     Set<Genre> genres;
     Mpa mpa;
 }
