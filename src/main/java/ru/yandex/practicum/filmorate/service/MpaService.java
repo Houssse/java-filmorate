@@ -2,6 +2,8 @@ package ru.yandex.practicum.filmorate.service;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.storage.mpa.MpaDbStore;
 
@@ -20,6 +22,9 @@ public class MpaService {
     }
 
     public Mpa findMpaById(Integer id) {
+        if (mpaDbStore.getMapById(id) == null) {
+            throw new NotFoundException("Mpa not found");
+        }
         return mpaDbStore.getMapById(id);
     }
 }

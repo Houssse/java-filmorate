@@ -24,10 +24,10 @@ public class FilmDbStorage implements FilmStorage {
                        m.id as mpa_id, m.name as mpa_name,
                        g.id as genre_id, g.name as genre_name,
                        (SELECT COUNT(*) FROM likes l WHERE l.film_id = f.id) as likes_count
-                FROM film f
+                FROM films f
                 LEFT JOIN mpa m ON f.mpa_id = m.id
-                LEFT JOIN film_genre fg ON f.id = fg.film_id
-                LEFT JOIN genre g ON fg.genre_id = g.id
+                LEFT JOIN film_genres fg ON f.id = fg.film_id
+                LEFT JOIN genres g ON fg.genre_id = g.id
                 """;
 
         return jdbcTemplate.query(sql, new FilmResultSetExtractor());
@@ -36,7 +36,7 @@ public class FilmDbStorage implements FilmStorage {
     @Override
     public Film create(Film film) {
         String sql = """
-                INSERT INTO film (name, description, release_date, duration, mpa_id) 
+                INSERT INTO films (name, description, release_date, duration, mpa_id)
                 VALUES (?, ?, ?, ?, ?)
                 """;
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -59,7 +59,7 @@ public class FilmDbStorage implements FilmStorage {
         film.setId(keyHolder.getKey().longValue());
 
         if (film.getGenres() != null && !film.getGenres().isEmpty()) {
-            String genreSql = "INSERT INTO film_genre (film_id, genre_id) VALUES (?, ?)";
+            String genreSql = "INSERT INTO film_genres (film_id, genre_id) VALUES (?, ?)";
 
             for (Genre genre : film.getGenres()) {
                 jdbcTemplate.update(genreSql, film.getId(), genre.getId());
@@ -71,18 +71,20 @@ public class FilmDbStorage implements FilmStorage {
 
     @Override
     public Film update(Film film) {
-        String sql = "UPDATE film SET name = ?, description = ?, release_date = ?, duration = ?, mpa_id = ? WHERE id = ?";
+        String sql = "UPDATE films SET name = ?, description = ?, release_date = ?, duration = ?, mpa_id = ?" +
+                " WHERE id = ?";
         jdbcTemplate.update(sql,
                 film.getName(),
                 film.getDescription(),
-                film.getReleaseDate(),
+                java.sql.Date.valueOf(film.getReleaseDate()),
                 film.getDuration(),
                 film.getMpa() != null ? film.getMpa().getId() : null,
                 film.getId());
 
-        jdbcTemplate.update("DELETE FROM film_genre WHERE film_id = ?", film.getId());
+        jdbcTemplate.update("DELETE FROM film_genres WHERE film_id = ?", film.getId());
+
         if (film.getGenres() != null && !film.getGenres().isEmpty()) {
-            String genreSql = "INSERT INTO film_genre (film_id, genre_id) VALUES (?, ?)";
+            String genreSql = "INSERT INTO film_genres (film_id, genre_id) VALUES (?, ?)";
             for (Genre genre : film.getGenres()) {
                 jdbcTemplate.update(genreSql, film.getId(), genre.getId());
             }
@@ -93,7 +95,7 @@ public class FilmDbStorage implements FilmStorage {
 
     @Override
     public void deleteAllFilms() {
-        String sql = "DELETE FROM film";
+        String sql = "DELETE FROM films";
         jdbcTemplate.update(sql);
     }
 
@@ -104,10 +106,10 @@ public class FilmDbStorage implements FilmStorage {
                        m.id as mpa_id, m.name as mpa_name,
                        g.id as genre_id, g.name as genre_name,
                        (SELECT COUNT(*) FROM likes l WHERE l.film_id = f.id) as likes_count
-                FROM film f
+                FROM films f
                 LEFT JOIN mpa m ON f.mpa_id = m.id
-                LEFT JOIN film_genre fg ON f.id = fg.film_id
-                LEFT JOIN genre g ON fg.genre_id = g.id
+                LEFT JOIN film_genres fg ON f.id = fg.film_id
+                LEFT JOIN genres g ON fg.genre_id = g.id
                 WHERE f.id = ?
                 """;
         List<Film> films = jdbcTemplate.query(sql, new FilmResultSetExtractor(), id);

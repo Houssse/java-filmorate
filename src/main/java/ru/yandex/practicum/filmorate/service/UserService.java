@@ -98,7 +98,7 @@ public class UserService {
     public Collection<User> getAllFriends(long userId) {
         Collection<User> users = userStorage.getAllFriends(userId);
 
-        if (users == null) {
+        if (userStorage.getById(userId) == null) {
             throw new NotFoundException("User с id " + userId + " не найден");
         }
 

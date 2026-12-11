@@ -18,19 +18,19 @@ public class InMemoryUserStorage implements UserStorage {
     }
 
     @Override
-    public void create(User user) {
+    public User create(User user) {
         user.setId(users.keySet()
                 .stream()
                 .mapToLong(id -> id)
                 .max()
                 .orElse(0L));
 
-        users.put(user.getId(), user);
+        return users.put(user.getId(), user);
     }
 
     @Override
-    public void update(User user) {
-        users.put(user.getId(), user);
+    public User update(User user) {
+        return users.put(user.getId(), user);
     }
 
     @Override

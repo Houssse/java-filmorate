@@ -2,6 +2,7 @@ package ru.yandex.practicum.filmorate.service;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.storage.genre.GenreStore;
 
@@ -20,6 +21,9 @@ public class GenreService {
     }
 
     public Genre getGenreById(Integer id) {
+        if (genreStore.getGenreById(id) == null) {
+            throw new NotFoundException("Genre with id " + id + " not found");
+        }
         return genreStore.getGenreById(id);
     }
 }

@@ -7,9 +7,9 @@ import java.util.Collection;
 public interface UserStorage {
     Collection<User> getAllUsers();
 
-    void create(User user);
+    User create(User user);
 
-    void update(User user);
+    User update(User user);
 
     void allDeleteUsers();
 
