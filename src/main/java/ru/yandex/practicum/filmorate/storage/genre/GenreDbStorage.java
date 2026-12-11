@@ -18,9 +18,9 @@ public class GenreDbStorage implements GenreStore {
 
     @Override
     public Collection<Genre> getAllGenres() {
-      String sql = "SELECT * FROM genres";
+        String sql = "SELECT * FROM genres";
 
-      return jdbcTemplate.query(sql, new GenreRowMapper());
+        return jdbcTemplate.query(sql, new GenreRowMapper());
     }
 
     @Override

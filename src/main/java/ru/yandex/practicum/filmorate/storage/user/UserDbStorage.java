@@ -31,12 +31,12 @@ public class UserDbStorage implements UserStorage {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-           PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
-           ps.setString(1, user.getName());
-           ps.setString(2, user.getLogin());
-           ps.setString(3, user.getEmail());
-           ps.setDate(4, java.sql.Date.valueOf(user.getBirthday()));
-           return ps;
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
+            ps.setString(1, user.getName());
+            ps.setString(2, user.getLogin());
+            ps.setString(3, user.getEmail());
+            ps.setDate(4, java.sql.Date.valueOf(user.getBirthday()));
+            return ps;
         }, keyHolder);
 
         user.setId(keyHolder.getKey().longValue());

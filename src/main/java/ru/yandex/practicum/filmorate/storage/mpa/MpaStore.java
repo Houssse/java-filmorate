@@ -6,5 +6,6 @@ import java.util.Collection;
 
 public interface MpaStore {
     Collection<Mpa> getAllMpa();
+
     Mpa getMapById(Integer idMap);
 }

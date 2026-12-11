@@ -14,18 +14,17 @@ import java.util.Collection;
 public class GenreController {
     private final GenreService genreService;
 
-    public GenreController(GenreService genreService)
-    {
+    public GenreController(GenreService genreService) {
         this.genreService = genreService;
     }
 
     @GetMapping
-    public Collection<Genre> getGenres(){
+    public Collection<Genre> getGenres() {
         return genreService.getAllGenres();
     }
 
     @GetMapping("/{id}")
-    public Genre getGenre(@PathVariable Integer id){
+    public Genre getGenre(@PathVariable Integer id) {
         return genreService.getGenreById(id);
     }
 }

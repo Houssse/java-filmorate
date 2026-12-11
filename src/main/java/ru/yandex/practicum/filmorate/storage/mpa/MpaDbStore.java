@@ -18,7 +18,7 @@ public class MpaDbStore implements MpaStore {
     }
 
     @Override
-    public Collection<Mpa> getAllMpa(){
+    public Collection<Mpa> getAllMpa() {
         String sql = "SELECT * FROM mpa";
 
         return jdbcTemplate.query(sql, new MpaRowMapper());

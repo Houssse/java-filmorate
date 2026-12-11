@@ -100,7 +100,7 @@ public class FilmDbStorage implements FilmStorage {
     }
 
     @Override
-    public Film getById(long id){
+    public Film getById(long id) {
         String sql = """
                 SELECT f.id, f.name, f.description, f.release_date, f.duration,
                        m.id as mpa_id, m.name as mpa_name,
