@@ -1,11 +1,16 @@
 package ru.yandex.practicum.filmorate.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.Genre;
+import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
+import ru.yandex.practicum.filmorate.storage.genre.GenreStore;
+import ru.yandex.practicum.filmorate.storage.mpa.MpaStore;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 import ru.yandex.practicum.filmorate.validations.FilmValidator;
 
@@ -18,10 +23,15 @@ import java.util.stream.Collectors;
 public class FilmService {
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
+    private final MpaStore mpaStore;
+    private final GenreStore genreStore;
 
-    public FilmService(FilmStorage filmStorage, UserStorage userStorage) {
+    public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
+                       @Qualifier("userDbStorage") UserStorage userStorage, MpaStore mpaStore, GenreStore genreStore) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
+        this.mpaStore = mpaStore;
+        this.genreStore = genreStore;
     }
 
     public Collection<Film> getAllFilms() {
@@ -39,9 +49,23 @@ public class FilmService {
     public Film create(Film film) {
         log.debug("Создание фильма {}", film);
 
-        if (FilmValidator.checkFilm(film)) {
-            film.setId(filmStorage.getNextId());
+        FilmValidator.checkFilm(film);
+
+        if (film.getMpa() != null) {
+            Mpa mpa = mpaStore.getMapById(film.getMpa().getId());
+            if (mpa == null) {
+                throw new NotFoundException("Рейтинг с id " + film.getMpa().getId() + " не найден");
+            }
         }
+
+        if (film.getGenres() != null) {
+            for (Genre genre : film.getGenres()) {
+                if (genreStore.getGenreById(genre.getId()) == null) {
+                    throw new NotFoundException("Жанр с id " + genre.getId() + " не найден");
+                }
+            }
+        }
+
 
         log.debug("Фильма создан {}", film);
         return filmStorage.create(film);
@@ -80,10 +104,10 @@ public class FilmService {
         return filmStorage.update(oldFilm);
     }
 
-    public void addLike(long id, long userId) {
-        Film film = filmStorage.getById(id);
+    public void addLike(long filmId, long userId) {
+        Film film = filmStorage.getById(filmId);
         if (film == null) {
-            throw new NotFoundException("Фильм с ID " + id + " не найден");
+            throw new NotFoundException("Фильм с ID " + filmId + " не найден");
         }
 
         User user = userStorage.getById(userId);
@@ -91,13 +115,13 @@ public class FilmService {
             throw new NotFoundException("Пользователь с таким ID " + userId + " не найден");
         }
 
-        film.getLikes().add(userId);
+        filmStorage.addLike(filmId, userId);
     }
 
-    public void deleteLike(long id, long userId) {
-        Film film = filmStorage.getById(id);
+    public void deleteLike(long filmId, long userId) {
+        Film film = filmStorage.getById(filmId);
         if (film == null) {
-            throw new NotFoundException("Фильм с ID " + id + " не найден");
+            throw new NotFoundException("Фильм с ID " + filmId + " не найден");
         }
 
         User user = userStorage.getById(userId);
@@ -105,12 +129,12 @@ public class FilmService {
             throw new NotFoundException("Пользователь с таким ID " + userId + " не найден");
         }
 
-        film.getLikes().remove(userId);
+        filmStorage.removeLike(filmId, userId);
     }
 
     public Collection<Film> getPopularFilms(int count) {
         return filmStorage.getAllFilms().stream()
-                .sorted((f1, f2) -> Integer.compare(f2.getLikes().size(), f1.getLikes().size()))
+                .sorted((f1, f2) -> Integer.compare(f2.getLikes(), f1.getLikes()))
                 .limit(count)
                 .collect(Collectors.toList());
     }
