@@ -38,14 +38,9 @@ class UserServiceTest {
 
         when(userStorage.emailExists(anyString())).thenReturn(false);
 
-        when(userStorage.getNextId()).thenReturn(1L);
-
-
         User created = userService.createUser(user);
 
-
         assertNotNull(created);
-        assertEquals(1L, created.getId());
         assertEquals("test@mail.ru", created.getEmail());
         assertEquals("Test Name", created.getName());
 
@@ -61,7 +56,6 @@ class UserServiceTest {
         user.setBirthday(LocalDate.of(2000, 1, 1));
 
         when(userStorage.emailExists(anyString())).thenReturn(false);
-        when(userStorage.getNextId()).thenReturn(1L);
 
         User created = userService.createUser(user);
 

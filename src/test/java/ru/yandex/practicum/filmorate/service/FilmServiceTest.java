@@ -34,13 +34,11 @@ class FilmServiceTest {
         film.setReleaseDate(LocalDate.of(2010, 7, 16));
         film.setDuration(120);
 
-        when(filmStorage.getNextId()).thenReturn(1L);
         when(filmStorage.create(any(Film.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Film created = filmService.create(film);
 
         assertNotNull(created);
-        assertEquals(1L, created.getId());
         assertEquals("Inception", created.getName());
         assertEquals(120, created.getDuration());
         verify(filmStorage, times(1)).create(film);
