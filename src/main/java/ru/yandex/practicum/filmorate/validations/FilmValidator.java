@@ -9,13 +9,11 @@ public class FilmValidator {
     private static final int MAX_LENGTH_DESCRIPTION = 200;
     private static final LocalDate MIN_DATE = LocalDate.of(1895, 12, 28);
 
-    public static boolean checkFilm(Film film) {
+    public static void checkFilm(Film film) {
         checkFilmName(film);
         checkFilmDescription(film);
         checkFilmReleaseDate(film);
         checkFilmDuration(film);
-
-        return true;
     }
 
     public static void checkFilmId(Film film) {

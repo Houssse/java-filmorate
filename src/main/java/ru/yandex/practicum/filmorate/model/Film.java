@@ -3,7 +3,6 @@ package ru.yandex.practicum.filmorate.model;
 import lombok.Data;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.Set;
 
 @Data
@@ -13,5 +12,7 @@ public class Film {
     String description;
     LocalDate releaseDate;
     Integer duration;
-    Set<Long> likes = new HashSet<>();
+    Integer likes;
+    Set<Genre> genres;
+    Mpa mpa;
 }

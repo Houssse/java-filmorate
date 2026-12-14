@@ -1,6 +1,7 @@
 package ru.yandex.practicum.filmorate.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.exception.DuplicatedDataException;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
@@ -9,17 +10,14 @@ import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 import ru.yandex.practicum.filmorate.validations.UserValidator;
 
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class UserService {
     private final UserStorage userStorage;
 
-    public UserService(UserStorage userStorage) {
+    public UserService(@Qualifier("userDbStorage") UserStorage userStorage) {
         this.userStorage = userStorage;
     }
 
@@ -48,7 +46,7 @@ public class UserService {
 //            } else {
 //                UserValidator.checkName(user);
             }
-            user.setId(userStorage.getNextId());
+
             userStorage.create(user);
         }
         log.debug("User создан {}", user);
@@ -98,16 +96,13 @@ public class UserService {
     }
 
     public Collection<User> getAllFriends(long userId) {
-        User user = userStorage.getById(userId);
+        Collection<User> users = userStorage.getAllFriends(userId);
 
-        if (user == null) {
+        if (userStorage.getById(userId) == null) {
             throw new NotFoundException("User с id " + userId + " не найден");
         }
 
-        return user.getFriends().stream()
-                .map(userStorage::getById)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        return users;
     }
 
     public void addFriend(long userId, long friendId) {
@@ -121,8 +116,7 @@ public class UserService {
             throw new NotFoundException("User с id " + friendId + " не найден");
         }
 
-        user.getFriends().add(friendId);
-        userFriend.getFriends().add(userId);
+        userStorage.addFriend(userId, friendId);
     }
 
     public void deleteFriend(long userId, long friendId) {
@@ -136,8 +130,7 @@ public class UserService {
             throw new NotFoundException("User с id " + friendId + " не найден");
         }
 
-        user.getFriends().remove(friendId);
-        userFriend.getFriends().remove(userId);
+        userStorage.deleteFriend(userId, friendId);
     }
 
     public Collection<User> getCommonFriends(long userId, long otherId) {
@@ -151,13 +144,6 @@ public class UserService {
             throw new NotFoundException("User с id " + otherId + " не найден");
         }
 
-        Set<Long> commonFriendIds = new HashSet<>(user.getFriends());
-
-        commonFriendIds.retainAll(otherUse.getFriends());
-
-        return commonFriendIds.stream()
-                .map(userStorage::getById)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        return userStorage.getCommonFriends(userId, otherId);
     }
 }
